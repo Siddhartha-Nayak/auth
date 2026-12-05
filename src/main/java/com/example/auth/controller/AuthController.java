@@ -1,5 +1,7 @@
 package com.example.auth.controller;
 
+import com.example.auth.dto.LoginRequest;
+import com.example.auth.dto.LoginResponse;
 import com.example.auth.dto.SigninRequest;
 import com.example.auth.dto.SigninResponse;
 import com.example.auth.service.UserService;
@@ -24,5 +26,10 @@ public class AuthController {
         SigninResponse response = userService.signin(request);
         // Step 8: 201 Created
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+        return ResponseEntity.ok(userService.login(request));
     }
 }

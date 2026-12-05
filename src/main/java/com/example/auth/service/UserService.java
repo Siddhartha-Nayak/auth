@@ -1,7 +1,10 @@
 package com.example.auth.service;
 
+import com.example.auth.dto.LoginRequest;
+import com.example.auth.dto.LoginResponse;
 import com.example.auth.dto.SigninRequest;
 import com.example.auth.dto.SigninResponse;
+import com.example.auth.exception.InvalidCredentialsException;
 import com.example.auth.exception.UserAlreadyExistsException;
 import com.example.auth.model.User;
 import com.example.auth.repository.UserRepository;
@@ -37,5 +40,18 @@ public class UserService {
 
         return new SigninResponse(saved.getId(), saved.getUsername(), saved.getCreatedAt(),
                 "User created successfully");
+    }
+
+    @Transactional(readOnly = true)
+    public LoginResponse login(LoginRequest request) {
+        String username = request.username().trim();
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(InvalidCredentialsException::new);
+
+        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+            throw new InvalidCredentialsException();
+        }
+
+        return new LoginResponse(user.getId(), user.getUsername(), "Login successful");
     }
 }
